@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#b3121b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Professora Giulia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calorosa, uma professora particular ao lado, sem pressa
+   IDEA: um bilhete de trem Frecciarossa que vira caderno de aula: cada dia é uma parada
+   PICTURE: a própria aula (frase grande, botões de ouvir e falar), sob uma faixa vermelha com Alpes
+   COLOUR and TYPE: vermelho Frecciarossa, branco neve, azul alpino; Sora + Inter
+   LAYOUT: coluna única de 720px, paradas do dia num trilho rolável, etapas em sequência */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#101418);--card:light-dark(#fff,#181e24);--ink:light-dark(#16181c,#eef1f4);--mut:light-dark(#5d6570,#9aa5b1);--red:#b3121b;--red2:light-dark(#fbe9ea,#3a1416);--blue:light-dark(#1f3b57,#9cc3e6);--line:light-dark(#e6e2dc,#2a323b);--ok:light-dark(#18794e,#5fd39a);--mid:light-dark(#a35a00,#f0b35a);--bad:light-dark(#b3121b,#ff8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+header{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:22px max(5vw,16px) 0}
+header .in{max-width:720px;margin:0 auto;position:relative;z-index:1}
+header h1{font-size:clamp(30px,6vw,44px)}
+header p{margin:4px 0 14px;opacity:.9}
+header svg{position:absolute;right:0;bottom:0;width:min(520px,90vw);height:auto;opacity:.95}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:10px 0 16px;scroll-snap-type:x mandatory}
+.rail button{flex:none;scroll-snap-align:start;min-width:56px;height:56px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;font:600 15px Sora,sans-serif;line-height:1.1;cursor:pointer}
+.rail button small{display:block;font:500 11px Inter,sans-serif;opacity:.85}
+.rail button.on{background:#fff;color:var(--red)}
+.rail button.done{border-color:#fff;box-shadow:inset 0 -4px 0 #ffd6d8}
+main{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 80px}
+.steps{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:6px}
+.steps button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px Inter;cursor:pointer;min-height:40px}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 6px}
+.it{font:600 clamp(21px,4.6vw,27px)/1.25 Sora,sans-serif;margin:2px 0}
+.pt{color:var(--mut);margin:2px 0}
+.pr{color:var(--blue);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.b{border:0;border-radius:12px;min-height:44px;padding:10px 16px;font:600 15px Inter;cursor:pointer;background:var(--red2);color:var(--ink)}
+.b.p{background:var(--red);color:#fff}.b:disabled{opacity:.45;cursor:default}.b.g{background:transparent;border:1px solid var(--line)}
+.b:focus-visible,.rail button:focus-visible,.steps button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b.rec{background:var(--ink);color:var(--bg);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.b.rec{animation:none}}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.w{padding:4px 9px;border-radius:8px;font-weight:600}
+.w.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.w.mid{color:var(--mid);background:color-mix(in srgb,var(--mid) 14%,transparent);cursor:pointer;border:0;font:inherit;font-weight:600}
+.w.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);cursor:pointer;border:0;font:inherit;font-weight:600;text-decoration:underline}
+.heard{font-size:14px;color:var(--mut);margin-top:8px}
+.drill{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.syl{font:700 24px Sora;letter-spacing:.02em;color:var(--red)}
+.dots{display:inline-flex;gap:6px;margin-left:6px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--red)}.dots i.f{background:var(--red)}
+.chat{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.m{max-width:88%;padding:10px 14px;border-radius:14px}
+.m.g{background:var(--red2);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--card);border:1px solid var(--line);align-self:flex-end;border-bottom-right-radius:4px}
+.m .fix{font-size:14px;color:var(--blue);margin-top:6px}
+.m .tr{font-size:14px;color:var(--mut);margin-top:4px}
+.m button.lnk{background:none;border:0;color:var(--blue);font:500 13px Inter;padding:4px 0;cursor:pointer;min-height:32px}
+.compose{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+textarea{flex:1;font:16px Inter;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px;background:var(--card);color:var(--ink);resize:vertical}
+.cmds{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.cmds .b{flex:none;font-size:14px;min-height:40px;padding:8px 12px}
+.note{font-size:14px;color:var(--mut)}
+.live{font-size:15px;color:var(--blue);min-height:22px}.live.hint{font-weight:600;background:color-mix(in srgb,var(--blue) 12%,transparent);padding:8px 10px;border-radius:10px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pairs .b{font:600 22px Sora;min-height:64px}
+.score{font:700 32px Sora;color:var(--red)}
+.list li{margin:6px 0}
+.sp{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+input[type=range]{accent-color:var(--red);width:140px}
+.hide{display:none!important}
+#snd{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--red2);font-size:15px}
+#snd span{flex:1 1 220px}
+#openchrome{background:var(--ink);color:var(--bg);border-radius:16px;padding:16px;margin:12px 0}
+#openchrome p{margin:0 0 10px}#openchrome .note{color:inherit;opacity:.8;margin:10px 0 0}
+#openchrome .big{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;min-height:56px;width:100%}
+#openchrome .alt{display:inline-block;color:inherit;margin-top:10px;font-size:15px;min-height:32px}
+#snd[data-s=ok]{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+#snd[data-s=erro]{background:color-mix(in srgb,var(--bad) 16%,var(--card));font-weight:600;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:760px;margin:0 auto}
+#snd[data-s=ok] #sndb{display:none}
+#snd[data-s=aviso]{background:color-mix(in srgb,var(--mid) 16%,var(--card))}
+@media(min-width:900px){main{max-width:780px}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 520 120" aria-hidden="true"><path d="M0 120 L90 40 L130 70 L200 10 L260 60 L300 35 L380 95 L430 55 L520 110 L520 120Z" fill="rgba(255,255,255,.16)"/><path d="M200 10 L225 32 L212 30 L200 40 L188 30 L176 33Z M300 35 L315 48 L300 46 L290 52Z" fill="rgba(255,255,255,.55)"/><path d="M0 120 L140 80 L240 100 L340 75 L520 120Z" fill="rgba(0,0,0,.12)"/></svg>
+<div class="in">
+<h1>Professora Giulia</h1>
+<p id="sub">Italiano para a viagem, com voz. Dottor George, scelga il giorno.</p>
+<div class="rail" id="rail"></div>
+</div>
+</header>
+<main>
+<div class="card" id="intro">
+<h2 id="dt" style="font-size:clamp(24px,5vw,32px)"></h2>
+<p class="pt" id="dsc"></p>
+<div class="sp"><span>Velocidade da voz</span><input type="range" id="rate" min="0.7" max="1.2" step="0.05" value="0.85"><span id="rv">0,85</span></div>
+<p class="note" id="status">Toque em qualquer botão para a Giulia começar a falar.</p>
+</div>
+<div id="snd" data-s="init"><span id="sndt">Toque em “Testar som” para ouvir a Giulia. Deixe o volume de mídia alto.</span><button class="b p" id="sndb">Testar som</button></div>
+<nav class="steps" id="steps"></nav>
+<section id="view"></section>
+</main>
+<script src="data.js"></script>
+<script src="rp.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TTS=null,DIC=null,SAMPLE=null,SKNOWN=false;
+let S={done:{},hard:{},checks:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('giulia-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('giulia-v1',JSON.stringify(S))}catch(e){}};
+let RATE=0.85;
+const start=new Date(2026,11,7);
+const today=new Date();today.setHours(0,0,0,0);
+let N=Math.min(24,Math.max(1,Math.round((today-start)/864e5)+1));
+let STEP='ripasso';
+const day=()=>DAYS[N-1];
+
+/* ---------- voz ---------- */
+function itVoice(){const v=((window.speechSynthesis&&speechSynthesis.getVoices())||[]).filter(x=>/^it/i.test(x.lang));return v.find(x=>/female|donna|alice|elsa|federica|paola|isabella|carla|bianca/i.test(x.name))||v[0]}
+/* áudios gravados: tocam em qualquer aparelho, inclusive dentro do app */
+const CK=t=>String(t).toLowerCase().replace(/['’]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const CLIPS={},LOADED={};
+function loadClips(name){if(LOADED[name])return LOADED[name];LOADED[name]=fetch('audio/'+name+'.json').then(r=>r.ok?r.json():{}).then(j=>{for(const k in j)CLIPS[CK(k)]=j[k]}).catch(()=>{delete LOADED[name]});return LOADED[name]}
+const AUD=new Audio();AUD.preload='auto';let QUEUE=[],QRATE=1,URLS={};
+function clipURL(k){if(URLS[k])return URLS[k];const b=atob(CLIPS[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URLS[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}
+function playNext(){const k=QUEUE.shift();if(!k){sound('ok','Som funcionando.');return}AUD.src=clipURL(k);AUD.playbackRate=QRATE;AUD.preservesPitch=true;const p=AUD.play();if(p&&p.catch)p.catch(e=>sound('erro','O áudio não tocou ('+(e&&e.name||'erro')+'). Aumente o volume de mídia e toque de novo.'))}
+AUD.onended=playNext;
+function playClips(parts,rate){const ks=parts.map(CK).filter(k=>CLIPS[k]);if(!ks.length)return false;QUEUE=ks;QRATE=Math.min(1.3,Math.max(0.6,rate/0.85));AUD.pause();sound('tocando','A Giulia está falando…');playNext();return true}
+let LASTERR='';
+function hasSynth(){return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance)}
+function synth(text,lang,rate){return new Promise((res,rej)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='it'?'it-IT':'pt-BR';const v=lang==='it'&&itVoice();if(v)u.voice=v;u.rate=rate;let st=false;u.onstart=()=>{st=true};u.onend=()=>res();u.onerror=e=>rej({code:'synth_'+(e.error||'erro')});speechSynthesis.speak(u);setTimeout(()=>{if(!st&&!speechSynthesis.speaking)rej({code:'synth_mudo'})},2500)}catch(e){rej({code:'synth_erro'})}})}
+
+function stopAll(){QUEUE=[];try{AUD.pause()}catch(e){}if(TTS)try{TTS.stop()}catch(e){}if(hasSynth())try{speechSynthesis.cancel()}catch(e){}}
+let VOICE='airy';try{VOICE=localStorage.getItem('giulia-voz')||'airy'}catch(e){}
+async function say(text,o={}){
+  const parts=Array.isArray(text)?text:[text],full=parts.join(' ');
+  const rate=o.rate||RATE,lang=o.lang||'it';
+  stopAll();
+  /* uma voz só por aparelho: com a voz do Claude (Chrome), sempre ela; sem ela (app), os áudios gravados */
+  if(TTS){
+    sound('tocando','A Giulia está falando…');
+    try{await TTS.speak(full,{language:lang,rate,voice:VOICE});sound('ok','Som funcionando.')}
+    catch(e){const c=e&&e.code||'erro';if(c==='busy')sound('aviso','Termine de falar no microfone e toque de novo.');else if(c==='rate_limited')sound('aviso','Muitas falas seguidas; espere alguns segundos.');else if(c==='not_granted'){TTS=null;say(text,o)}else sound('ok','Som funcionando.')}
+    return;
+  }
+  if(lang==='it'&&playClips(parts,rate))return;
+  if(hasSynth()){try{sound('tocando','A Giulia está falando…');await synth(full,lang,rate);sound('ok','Som funcionando.');return}catch(e){LASTERR=e&&e.code||'erro'}}
+  sound('aviso','Esta fala não tem áudio neste aparelho: leia o texto na tela.');
+}
+function sound(state,msg){const b=$('#snd');if(!b)return;b.dataset.s=state;$('#sndt').textContent=msg}
+function status(t){$('#status').textContent=t}
+
+/* ---------- microfone (ditado) ---------- */
+let micCb=null,micBtn=null,micBuf='',LIVE=null;
+function micUI(on){if(micBtn){micBtn.classList.toggle('rec',on);micBtn.textContent=on?'Parar e conferir':micBtn.dataset.l}}
+function liveMsg(t,hint){if(LIVE){LIVE.textContent=t;LIVE.classList.toggle('hint',!!hint)}else status(t)}
+function listen(btn,cb,liveEl){
+  if(!DIC)return false;
+  if(micBtn===btn&&btn.classList.contains('rec')){DIC.stop().catch(()=>{});return true}
+  stopAll();
+  micCb=cb;micBtn=btn;micBuf='';LIVE=liveEl;btn.dataset.l=btn.dataset.l||btn.textContent;
+  DIC.start().catch(e=>{micUI(false);micCb=null;const c=e&&e.code||'erro';liveMsg(c==='not_granted'?'O microfone foi recusado. Toque no ícone à esquerda do endereço do Chrome, em Permissões, e libere o Microfone. Depois toque de novo.':c==='dismissed'?'Toque de novo em Falar agora e escolha Permitir.':'O microfone não abriu (código: '+c+'). Toque de novo.',true)});
+  liveMsg('Abrindo o microfone…');
+  return true;
+}
+function wireDic(){
+  DIC.onPartial(({text})=>{if(LIVE)LIVE.textContent=(micBuf+' '+text).trim()});
+  DIC.onFinal(({text})=>{micBuf=(micBuf+' '+text).trim();if(LIVE)LIVE.textContent=micBuf});
+  DIC.onState(({state,reason})=>{if(state==='listening'){micUI(true);liveMsg('Pode falar agora, em italiano…')}else if(state==='idle'){micUI(false);const cb=micCb;micCb=null;if(cb&&micBuf)cb(micBuf);else if(cb)liveMsg('Não ouvi nada'+(reason&&reason!=='stopped'?' ('+reason+')':'')+'. Toque em Falar agora e fale perto do microfone.',true)}});
+}
+
+/* ---------- comparação de pronúncia ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+const NAMES=['george','fortaleza','oulx','montgenevre','linate','torino','milano','sixt','lingotto'];
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function compare(target,heard){
+  const T=target.split(/\s+/).filter(Boolean),tn=T.map(w=>norm(w).join('')),h=norm(heard);
+  const used=new Array(h.length).fill(false);let k=0;
+  return T.map((w,i)=>{const t=tn[i];if(!t||NAMES.includes(t))return{w,c:'ok'};let best=-1,bd=99;
+    for(let j=Math.max(0,k-2);j<Math.min(h.length,k+4);j++){if(used[j])continue;const dd=lev(t,h[j]);if(dd<bd){bd=dd;best=j}}
+    const tol=t.length<=2?0:t.length<=5?1:2;
+    if(best>=0&&bd===0){used[best]=true;k=best+1;return{w,c:'ok'}}
+    if(best>=0&&bd<=tol){used[best]=true;k=best+1;return{w,c:'mid',h:h[best]}}
+    return{w,c:'bad'}});
+}
+function syll(w){
+  w=w.toLowerCase().replace(/[^a-zàèéìòóù]/g,'');const V='aeiouàèéìòóù';const isV=c=>V.includes(c);
+  const out=[];let cur='';
+  for(let i=0;i<w.length;i++){cur+=w[i];
+    if(isV(w[i])){let j=i+1;while(j<w.length&&!isV(w[j]))j++;const cons=w.slice(i+1,j);
+      if(j>=w.length){cur+=cons;i=j;break}
+      if(cons.length===0){if(/^(i|u)$/.test(w[i+1]||'')||/^(i|u)$/.test(w[i])){continue}out.push(cur);cur='';continue}
+      if(cons.length===1){out.push(cur);cur='';continue}
+      const keep=/^(s[bcdfgklmnpqrtv]*|[bcdfgptv][lr]|ch|gh|gl|gn|sc|qu)$/;
+      let cut=cons.length-1;if(keep.test(cons))cut=0;else if(cons.length>=2&&keep.test(cons.slice(1)))cut=1;
+      out.push(cur+cons.slice(0,cut));cur='';i+=cut}
+  }
+  if(cur)out.push(cur);return out.filter(Boolean);
+}
+function markHard(w){w=norm(w).join('');if(!w)return;S.hard[w]=(S.hard[w]||0)+1;save()}
+
+/* ---------- cartão de frase ---------- */
+let uid=0;
+function phraseCard(it,pt,o={}){
+  const id='p'+(++uid);
+  return `<div class="card" id="${id}" data-it="${esc(it)}">
+  ${o.lbl?`<p class="lbl">${esc(o.lbl)}</p>`:''}
+  ${o.recall?`<p class="pt" style="font-size:19px;color:var(--ink)">${esc(pt)}</p><p class="lbl">Como se diz em italiano? Tente falar antes de ver a resposta.</p><div class="ans hide">`:''}
+  <p class="it">${esc(it)}</p>${o.recall?'':`<p class="pt">${esc(pt)}</p>`}
+  ${o.recall?'</div>':''}
+  <div class="row">
+   ${o.recall?`<button class="b g" data-a="show">Ver resposta</button>`:''}
+   <button class="b p" data-a="hear">Ouvir</button>
+   <button class="b" data-a="slow">Mais devagar</button>
+   <button class="b" data-a="mic">Falar agora</button>
+  </div>
+  <p class="live"></p><div class="res"></div>
+  <div class="row typed hide"><textarea rows="1" lang="it" enterkeyhint="done" placeholder="Fale pelo microfone do teclado"></textarea><button class="b g" data-a="type">Conferir</button></div>
+ </div>`;
+}
+function result(card,heard){
+  const it=card.dataset.it,r=compare(it,heard),bad=r.filter(x=>x.c!=='ok');
+  card.querySelector('.ans')?.classList.remove('hide');
+  const res=card.querySelector('.res');
+  res.innerHTML=`<div class="words">${r.map(x=>x.c==='ok'?`<span class="w ok">${esc(x.w)}</span>`:`<button class="w ${x.c}" data-a="drill" data-w="${esc(x.w)}">${esc(x.w)}</button>`).join('')}</div><p class="heard">Entendi: “${esc(heard)}”</p><div class="dr"></div>`;
+  if(!bad.length){status('Perfetto! Todas as palavras foram reconhecidas.');say('Perfetto, Dottor George!')}
+  else{bad.forEach(x=>markHard(x.w));const w=bad[0].w;status(bad.length+' palavra(s) para ajustar. Toque numa palavra marcada para treinar sílaba por sílaba.');drill(card,w,true)}
+}
+function drill(card,w,auto){
+  const clean=w.replace(/[^\p{L}]/gu,''),s=syll(clean),box=card.querySelector('.dr');
+  box.innerHTML=`<div class="drill"><p class="lbl">Vamos treinar: ouça devagar e repita 3 vezes</p><p class="syl">${esc(s.join(' · '))}</p>
+  <div class="row"><button class="b p" data-a="dhear" data-w="${esc(clean)}">Ouvir devagar</button><button class="b" data-a="dmic" data-w="${esc(clean)}">Repetir</button><span class="dots" data-n="0"><i></i><i></i><i></i></span></div><p class="live"></p></div>`;
+  if(auto)say(['Ripetiamo insieme.',clean,clean],{rate:0.7});
+}
+document.addEventListener('keydown',e=>{const ta=e.target.closest&&e.target.closest('.typed textarea');if(ta&&e.key==='Enter'){e.preventDefault();ta.parentNode.querySelector('[data-a=type]').click()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.card[data-it]');const a=b.dataset.a;
+  if(a==='hear')say(card.dataset.it);
+  else if(a==='slow')say(card.dataset.it,{rate:0.7});
+  else if(a==='show')card.querySelector('.ans').classList.remove('hide'),say(card.dataset.it);
+  else if(a==='mic'){if(DIC){listen(b,t=>result(card,t),card.querySelector('.live'))}else{const l=card.querySelector('.live');l.textContent='Este navegador não tem reconhecimento de voz. Abra este site no Chrome.';l.classList.add('hint')}}
+  else if(a==='type'){const ta=card.querySelector('.typed textarea'),t=ta.value.trim();if(t){ta.blur();card.querySelector('.live').textContent='';result(card,t)}}
+  else if(a==='drill')drill(card,b.dataset.w,true);
+  else if(a==='dhear'){const w=b.dataset.w;say([w,w],{rate:0.7})}
+  else if(a==='dmic'){const w=b.dataset.w,dots=b.parentNode.querySelector('.dots'),live=b.closest('.drill').querySelector('.live');
+    if(!DIC){const n=+dots.dataset.n+1;dots.dataset.n=n;[...dots.children].forEach((d,i)=>d.classList.toggle('f',i<n));if(n>=3)say('Bravissimo!');return}
+    listen(b,t=>{const ok=compare(w,t)[0].c!=='bad';if(ok){const n=Math.min(3,+dots.dataset.n+1);dots.dataset.n=n;[...dots.children].forEach((d,i)=>d.classList.toggle('f',i<n));if(n>=3){say('Bravissimo! Adesso è perfetto.');status('Palavra dominada.')}else say(['Bene!','Ancora una volta!','Quasi!'][n%3])}else{say(['Ancora, più piano.',w],{rate:0.7})}},live)}
+});
+
+/* ---------- etapas ---------- */
+const STEPS=[['ripasso','1 Revisão'],['riscaldamento','2 Aquecimento'],['roleplay','3 Roleplay'],['chiusura','4 Fechamento'],['orecchio','Ouvido'],['check','Check de pronúncia']];
+function renderSteps(){const d=day();$('#steps').innerHTML=STEPS.filter(s=>s[0]!=='check'||d.check).map(s=>`<button data-s="${s[0]}" class="${STEP===s[0]?'on':''}">${s[1]}</button>`).join('');}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;STEP=b.dataset.s;render();window.scrollTo({top:$('#steps').offsetTop-4})});
+function renderRail(){$('#rail').innerHTML=DAYS.map(d=>`<button data-n="${d.n}" class="${d.n===N?'on':''} ${S.done[d.n]?'done':''}" aria-label="Dia ${d.n}, ${d.d}">${d.n}<small>${d.d}</small></button>`).join('');
+  const on=$('#rail .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;N=+b.dataset.n;STEP='ripasso';CHAT=[];render()});
+
+function render(){
+  const d=day();[N,N-1,N-3,N-7].filter(x=>x>=1).forEach(x=>loadClips('d'+x));renderRail();renderSteps();
+  $('#dt').textContent=`Dia ${d.n} · ${d.d} · ${d.t}`;
+  $('#dsc').textContent=(d.focus?'Pronúncia: '+d.focus:'')+(d.pill?'  Pílula: '+d.pill:'');
+  const v=$('#view');v.onclick=null;
+  if(STEP==='ripasso'){
+    const back=[1,3,7].map(k=>DAYS[N-1-k]).filter(Boolean);
+    const items=back.map(x=>[x.warm[0],'Do dia '+x.n]).concat(back.map(x=>[x.dare,'Frase-desafio do dia '+x.n]));
+    const hard=Object.entries(S.hard).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+    v.innerHTML=`<p class="note">Repetição espaçada: frases de 1, 3 e 7 dias atrás. Leia em português, tente dizer em italiano e só depois veja a resposta.</p>`+
+      (items.length?items.map(([p,l])=>phraseCard(p[0],p[1],{recall:true,lbl:l})).join(''):`<div class="card"><p>Hoje é o primeiro dia: ainda não há revisão. Vamos direto ao aquecimento.</p><div class="row"><button class="b p" onclick="document.querySelector('[data-s=riscaldamento]').click()">Começar o aquecimento</button></div></div>`)+
+      (hard.length?`<div class="card"><p class="lbl">Palavras que deram trabalho nos dias anteriores</p><div class="words">${hard.map(w=>`<span class="w mid">${esc(w)}</span>`).join('')}</div><div class="row"><button class="b" id="hardgo">Ouvir e repetir estas palavras</button></div></div>`:'');
+    const hg=$('#hardgo');if(hg)hg.onclick=()=>say(hard.flatMap(w=>[w,w]),{rate:0.75});
+  }
+  else if(STEP==='riscaldamento'){
+    v.innerHTML=`<p class="note">Shadowing: ouça, depois fale junto no mesmo ritmo e melodia. Toque em “Falar agora” e diga a frase; a Giulia marca em vermelho as palavras que não entendeu.</p>`+
+      d.warm.map((p,i)=>phraseCard(p[0],p[1],{lbl:'Frase '+(i+1)+' de 3'})).join('')+
+      `<div class="card"><p class="lbl">Palavras novas de hoje (no máximo 5)</p><div class="words">${d.words.map(w=>`<span class="w ok">${esc(w)}</span>`).join('')}</div><div class="row"><button class="b" id="wgo">Ouvir as palavras</button><button class="b p" onclick="document.querySelector('[data-s=roleplay]').click()">Ir para o roleplay</button></div></div>`;
+    $('#wgo').onclick=()=>say(d.words.join('. ')+'.',{rate:0.75});
+  }
+  else if(STEP==='roleplay')renderChat();
+  else if(STEP==='chiusura'){
+    v.innerHTML=`<p class="note">As 3 frases mais úteis do dia e a frase-desafio para usar de verdade hoje.</p>`+
+      d.close.map((p,i)=>phraseCard(p[0],p[1],{lbl:'Frase útil '+(i+1)})).join('')+
+      phraseCard(d.dare[0],d.dare[1],{lbl:'Frase-desafio: use hoje com a família'})+
+      `<div class="card"><div class="row"><button class="b p" id="fin">${S.done[N]?'Aula concluída':'Concluir a aula de hoje'}</button></div></div>`;
+    $('#fin').onclick=()=>{S.done[N]=1;save();renderRail();$('#fin').textContent='Aula concluída';say('Bravo, Dottor George! A domani!')};
+  }
+  else if(STEP==='orecchio')renderPairs();
+  else if(STEP==='check')renderCheck();
+}
+
+/* ---------- pares mínimos ---------- */
+let PQ=null,PS={ok:0,n:0};
+function renderPairs(){
+  $('#view').innerHTML=`<div class="card"><p class="lbl">Treino de ouvido: pares mínimos</p><p>A Giulia diz uma palavra. Toque na que o senhor ouviu. Consoante dupla dura um instante a mais (caro / carro).</p><p class="score" id="psc">${PS.ok} / ${PS.n}</p><div class="row"><button class="b p" id="pnext">Nova palavra</button><button class="b" id="prep">Repetir</button></div><div class="pairs" id="popts"></div><p class="live" id="pfb"></p></div>`+
+   phraseCard('palla, pala. carro, caro. sette, sete. nonno, nono.','bola/pá, carro/caro, sete/sede, avô/nono',{lbl:'Agora o senhor: diga os pares exagerando a dupla'});
+  $('#pnext').onclick=()=>{const p=PAIRS[Math.floor(Math.random()*PAIRS.length)];PQ=p[Math.random()<.5?0:1];$('#popts').innerHTML=p.map(w=>`<button class="b g" data-w="${w}">${w}</button>`).join('');$('#pfb').textContent='';say(PQ,{rate:0.85})};
+  $('#prep').onclick=()=>PQ&&say(PQ,{rate:0.75});
+  $('#popts').onclick=e=>{const b=e.target.closest('button');if(!b||!PQ)return;PS.n++;const ok=b.dataset.w===PQ;if(ok)PS.ok++;$('#psc').textContent=PS.ok+' / '+PS.n;$('#pfb').textContent=ok?'Giusto!':'Era “'+PQ+'”. Ouça a diferença.';if(!ok){const o=[...$('#popts').children].map(x=>x.dataset.w);say(o,{rate:0.75})}PQ=null};
+}
+
+/* ---------- check de pronúncia ---------- */
+function renderCheck(){
+  const d=day(),r=S.checks[N]||{};
+  $('#view').innerHTML=`<p class="note">Check de pronúncia do bloco: 10 palavras difíceis. Toque em “Falar agora” em cada uma.</p><div class="card"><p class="lbl">Resultado</p><p id="ckres"></p></div>`+d.check.map(w=>phraseCard(w,syll(w).join(' · '),{lbl:'Palavra'})).join('');
+  const upd=()=>{const ok=d.check.filter(w=>r[w]===1),no=d.check.filter(w=>r[w]===0);$('#ckres').textContent=`Domina: ${ok.join(', ')||'—'}. Treinar mais: ${no.join(', ')||'—'}. Faltam: ${d.check.length-ok.length-no.length}.`};upd();
+  $('#view').onclick=(()=>setTimeout(()=>{document.querySelectorAll('#view .card[data-it]').forEach(c=>{const ws=c.querySelectorAll('.res .w');if(ws.length){r[c.dataset.it]=[...ws].every(x=>x.classList.contains('ok'))?1:0}});S.checks[N]=r;save();upd()},50));
+}
+
+/* ---------- roleplay com a Giulia (Claude) ---------- */
+let CHAT=[];
+function renderChat(){
+  const d=day(),L=RP[N]||[];
+  $('#view').innerHTML=`<div class="card"><p class="lbl">Roleplay · personagem da Giulia: ${esc(d.role)}</p><p class="note">A Giulia fala, o senhor responde em italiano. Tente responder antes de ver a resposta. Toque em “Falar agora” e fale: ela confere sozinha quando o senhor parar.</p></div>`+
+   L.map((x,i)=>`<div class="m g" style="max-width:100%;margin-top:14px"><div class="it" style="font-size:20px">${esc(x[0])}</div><button class="lnk" data-cue="${esc(x[0])}">Ouvir a Giulia</button></div>`+phraseCard(x[1],x[2],{recall:true,lbl:'Sua resposta '+(i+1)+' de '+L.length})).join('')+
+   `<div class="card"><div class="row"><button class="b p" onclick="document.querySelector('[data-s=chiusura]').click()">Ir para o fechamento</button></div></div>`;
+  $('#view').onclick=e=>{const c=e.target.closest('[data-cue]');if(c)say(c.dataset.cue)};
+  if(L[0])say(L[0][0]);
+}
+$('#sndb').onclick=()=>say('Buongiorno, Dottor George! Mi sente bene?');
+$('#rate').oninput=e=>{RATE=+e.target.value;$('#rv').textContent=RATE.toFixed(2).replace('.',',');if(TTS&&TTS.setRate)try{TTS.setRate(RATE)}catch(x){}};
+render();
+
+/* microfone próprio: reconhecimento de voz do Chrome em italiano */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const H={p:()=>{},f:()=>{},s:()=>{}};let rec=null,on=false,lastAll='';
+  DIC={onPartial:f=>{H.p=f},onFinal:f=>{H.f=f},onState:f=>{H.s=f},
+    start(){return new Promise((res,rej)=>{try{
+      if(rec)try{rec.abort()}catch(e){}
+      rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+      let done=false;
+      rec.onstart=()=>{on=true;done=true;H.s({state:'listening'});res()};
+      rec.onresult=e=>{let fin='',int='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else int+=r[0].transcript}micBuf='';lastAll=(fin+' '+int).trim();if(fin.trim())H.f({text:fin.trim()});if(int)H.p({text:int})};
+      rec.onerror=e=>{const c=e.error||'erro';if(!done){done=true;rej({code:c==='not-allowed'||c==='service-not-allowed'?'not_granted':c})}else if(c!=='no-speech'&&c!=='aborted')liveMsg('O microfone parou (código: '+c+'). Toque de novo.',true)};
+      rec.onend=()=>{if(!micBuf&&lastAll)micBuf=lastAll;lastAll='';if(on){on=false;H.s({state:'idle',reason:'stopped'})}};
+      rec.start();
+    }catch(e){rej({code:e&&e.name||'erro'})}})},
+    stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}};
+  wireDic();
+}
+SKNOWN=true;render();
+}
+</script>
+</body>
+</html>
